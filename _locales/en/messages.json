@@ -1,6 +1,6 @@
 {
   "extDescription": {
-    "message": "Discard tabs you haven't viewed for a while, or all inactive tabs at once from the toolbar; discarded tabs reload when clicked."
+    "message": "Tabs opened in the background from bookmarks wait to load until you view them. Tabs you haven't viewed for a while, or all inactive tabs at once from the toolbar, are discarded and reload when clicked."
   },
   "actionTitle": {
     "message": "Discard inactive tabs"

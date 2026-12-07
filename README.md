@@ -1,6 +1,6 @@
 # Discard Inactive Tabs
 
-A browser extension that discards tabs you haven't viewed for a while, and discards every tab except the active one in each window when you click its toolbar button. Discarded tabs stay in the tab strip and reload when you click them.
+A browser extension that keeps tabs opened in the background from bookmarks from loading until you view them, discards tabs you haven't viewed for a while, and discards every tab except the active one in each window when you click its toolbar button. Discarded tabs stay in the tab strip and reload when you click them.
 
 Made for Brave, and works in any Chromium-based browser (Chrome, Edge, Vivaldi and others).
 
@@ -15,6 +15,18 @@ This extension calls `chrome.tabs.discard`, the same mechanism Memory Saver uses
 
 ## What it does
 
+### Tabs opened from bookmarks wait until you view them
+
+Opening 150 bookmarks at once with “Open all” makes the browser load all 150 pages in parallel, and it can use tens of gigabytes of memory even though you can only look at one tab. With this extension, a tab that opens in the background without an opener tab, such as one from “Open all bookmarks” or a middle-clicked bookmark, shows a lightweight placeholder instead of loading. The placeholder shows the page's address and favicon in the tab strip, and switches to the real page the moment you select the tab. The placeholder is not kept in the tab's history, so Back does not return to it.
+
+In a test that opened 150 popular sites in the background, the browser used 186 renderer processes and about 19 GB without the extension, and 4 renderer processes and about 1.2 GB with it.
+
+Tabs opened from links (⌘-click, middle-click, `target="_blank"`) keep their opener and load as usual. Tabs restored when the browser starts are left alone.
+
+Placeholders are pages of this extension. If you remove or turn off the extension, tabs still showing a placeholder cannot open; their address stays in the placeholder's URL after `#`.
+
+### Discarding tabs
+
 - Every minute, it discards tabs you haven't viewed for 10 minutes. Change the number of minutes, or set 0 to turn this off, in the extension's options (right-click the toolbar button → Options).
 - Clicking the toolbar button discards every inactive tab at once.
 - Tabs it keeps:
@@ -22,7 +34,7 @@ This extension calls `chrome.tabs.discard`, the same mechanism Memory Saver uses
   - Tabs playing audio
   - Tabs the browser cannot discard, such as `brave://` or `chrome://` pages and tabs that are still loading
 - After a click, the number of discarded tabs appears on the toolbar button for 3 seconds.
-- It requests only the `alarms` and `storage` permissions, to run every minute and to remember the number of minutes.
+- It requests the `alarms` and `storage` permissions to run every minute and to remember the number of minutes, `tabs` to read the address of a newly opened tab, and `favicon` to show the page's favicon on the placeholder. The browser describes `tabs` as reading your browsing history; the extension does not store or send any address.
 - Its strings are in English and Japanese, following the browser's language.
 
 ## Install
@@ -43,7 +55,8 @@ A renderer process can be shared by several tabs. Discarding some of them does n
 | File | Contents |
 |---|---|
 | `manifest.json` | Extension definition (Manifest V3) |
-| `background.js` | Automatic discarding and the toolbar button |
+| `background.js` | Placeholders for background tabs, automatic discarding and the toolbar button |
+| `lazy.html`, `lazy.js` | Placeholder page that opens the real page when its tab is selected |
 | `options.html`, `options.js` | Options page (minutes before a tab is discarded) |
 | `_locales/` | English and Japanese strings |
 | `icons/` | Icons (16, 32, 48 and 128 px) |

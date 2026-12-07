@@ -36,3 +36,15 @@ chrome.alarms.onAlarm.addListener(async () => {
 chrome.alarms.get("auto-discard").then((alarm) => {
   if (!alarm) chrome.alarms.create("auto-discard", { periodInMinutes: 1 });
 });
+
+// Tabs that open in the background with no opener tab, such as those from
+// "Open all bookmarks" or a middle-clicked bookmark, get a placeholder page
+// instead of loading. The placeholder switches to the real page the first time
+// the tab is shown. Tabs opened from links keep their opener and load as usual.
+// Restored tabs ("unloaded") are left alone so their history is kept.
+chrome.tabs.onCreated.addListener((tab) => {
+  const url = tab.pendingUrl || tab.url || "";
+  if (tab.active || tab.openerTabId !== undefined || tab.status === "unloaded") return;
+  if (!/^https?:/.test(url)) return;
+  chrome.tabs.update(tab.id, { url: chrome.runtime.getURL("lazy.html") + "#" + url });
+});
