@@ -36,3 +36,22 @@ chrome.alarms.onAlarm.addListener(async () => {
 chrome.alarms.get("auto-discard").then((alarm) => {
   if (!alarm) chrome.alarms.create("auto-discard", { periodInMinutes: 1 });
 });
+
+// New tabs with no opener tab, such as those from "Open all bookmarks" or a
+// middle-clicked bookmark, get a placeholder page instead of loading. The
+// placeholder switches to the real page when its tab is the active one, so a
+// tab that is shown loads right away. Whether a tab is active is left to the
+// placeholder: "Open all" can open every tab in the foreground, making each one
+// active for a moment. Tabs opened from links keep their opener and load as
+// usual. Restored tabs ("unloaded") are left alone so their history is kept.
+// Tabs reopened with Cmd+Shift+T or duplicated may still get the placeholder;
+// they open in the foreground and load at once, but the page can then appear
+// twice in their back history. This is accepted to avoid extra permissions.
+chrome.tabs.onCreated.addListener((tab) => {
+  const url = tab.pendingUrl || tab.url || "";
+  if (tab.openerTabId !== undefined || tab.status === "unloaded") return;
+  if (!/^https?:/.test(url)) return;
+  chrome.tabs
+    .update(tab.id, { url: chrome.runtime.getURL("lazy.html") + "#" + url })
+    .catch(() => {}); // The tab may already be closed
+});
