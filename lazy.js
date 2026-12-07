@@ -9,13 +9,21 @@ if (/^https?:/.test(url)) {
   document.getElementById("icon").href =
     `/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`;
 
+  // Navigate only once: a second call would restart a page that is still loading.
+  let opened = false;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    location.replace(url);
+  };
+
   // Listen before asking for the tab, so an activation that happens while
   // getCurrent() is pending is not missed.
   const current = chrome.tabs.getCurrent();
   chrome.tabs.onActivated.addListener(async ({ tabId }) => {
-    if (tabId === (await current)?.id) location.replace(url);
+    if (tabId === (await current)?.id) open();
   });
   current.then((tab) => {
-    if (tab?.active) location.replace(url);
+    if (tab?.active) open();
   });
 }
