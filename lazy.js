@@ -9,13 +9,13 @@ if (/^https?:/.test(url)) {
   document.getElementById("icon").href =
     `/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`;
 
-  chrome.tabs.getCurrent().then((tab) => {
-    if (tab.active) {
-      location.replace(url);
-      return;
-    }
-    chrome.tabs.onActivated.addListener(({ tabId }) => {
-      if (tabId === tab.id) location.replace(url);
-    });
+  // Listen before asking for the tab, so an activation that happens while
+  // getCurrent() is pending is not missed.
+  const current = chrome.tabs.getCurrent();
+  chrome.tabs.onActivated.addListener(async ({ tabId }) => {
+    if (tabId === (await current)?.id) location.replace(url);
+  });
+  current.then((tab) => {
+    if (tab?.active) location.replace(url);
   });
 }
