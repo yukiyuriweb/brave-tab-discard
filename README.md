@@ -17,7 +17,7 @@ This extension calls `chrome.tabs.discard`, the same mechanism Memory Saver uses
 
 ### Tabs opened from bookmarks wait until you view them
 
-Opening 150 bookmarks at once with “Open all” makes the browser load all 150 pages in parallel, and it can use tens of gigabytes of memory even though you can only look at one tab. With this extension, a tab that opens in the background without an opener tab, such as one from “Open all bookmarks” or a middle-clicked bookmark, shows a lightweight placeholder instead of loading. The placeholder shows the page's address and favicon in the tab strip, and switches to the real page the moment you select the tab. The placeholder is not kept in the tab's history, so Back does not return to it.
+Opening 150 bookmarks at once with “Open all” makes the browser load all 150 pages in parallel, and it can use tens of gigabytes of memory even though you can only look at one tab. With this extension, a new tab without an opener tab, such as one from “Open all bookmarks” or a middle-clicked bookmark, shows a lightweight placeholder instead of loading. The placeholder shows the page's address and favicon in the tab strip, and switches to the real page when its tab is the active one, so the tab you are looking at loads right away and the rest wait until you select them. This holds even when “Open all” opens every tab in the foreground. The placeholder is not kept in the tab's history, so Back does not return to it.
 
 In a test that opened 150 popular sites in the background, the browser used 186 renderer processes and about 19 GB without the extension, and 4 renderer processes and about 1.2 GB with it.
 
